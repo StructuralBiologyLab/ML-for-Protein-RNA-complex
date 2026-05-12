@@ -113,9 +113,12 @@ class AffinityPredictor:
         protein_sequence: str,
         rna_sequence: str,
         pdb_path: Path,
+        rna_class: str | None = None,
     ) -> dict[str, Any]:
         bundle = self._load_bundle()
-        features, rna_class = self._build_feature_row(protein_sequence, rna_sequence, pdb_path)
+        features, rna_class_fallback = self._build_feature_row(protein_sequence, rna_sequence, pdb_path)
+        if rna_class is None:
+            rna_class = rna_class_fallback
 
         group_models = bundle.get("group_models", {})
         selected_payload = group_models.get(rna_class)

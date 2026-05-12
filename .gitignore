@@ -9,6 +9,8 @@ dist/
 
 # Secrets
 .env
+.env.*
+!.env.example
 app/backend/.env
 
 # OS / editor

@@ -6,7 +6,10 @@ from pydantic import BaseModel, Field
 
 
 class PredictionRequest(BaseModel):
-    protein_sequence: str = Field(min_length=1)
+    # Backward-compatible single protein field.
+    protein_sequence: str | None = None
+    # New multi-protein field. Either this OR protein_sequence must be non-empty.
+    protein_sequences: list[str] | None = None
     rna_sequence: str = Field(min_length=1)
     metadata: dict[str, Any] = Field(default_factory=dict)
 

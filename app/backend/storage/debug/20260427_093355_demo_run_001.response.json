@@ -1,0 +1,40 @@
+{
+  "error": "NIM request failed: 400 {\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Function id '19c208c3-cef4-4d11-bfe2-6491495fff67': DEGRADED function cannot be invoked\"}",
+  "request": {
+    "request_id": "demo_run_001",
+    "inputs": [
+      {
+        "input_id": "demo_run_001",
+        "molecules": [
+          {
+            "type": "protein",
+            "id": "A",
+            "sequence": "MDIRPNHTIYINNMNDKIKKEELKRSLYALFSQFGHVVDIVALKTMKMRGQAFVIFKELGSSTNALRQLQGFPFYGKPMRIQYAKTDSDIISKMRG",
+            "msa": {
+              "main_db": {
+                "csv": {
+                  "alignment": "key,sequence\n-1,MDIRPNHTIYINNMNDKIKKEELKRSLYALFSQFGHVVDIVALKTMKMRGQAFVIFKELGSSTNALRQLQGFPFYGKPMRIQYAKTDSDIISKMRG",
+                  "format": "csv"
+                }
+              }
+            }
+          },
+          {
+            "type": "rna",
+            "id": "B",
+            "sequence": "CCUGGUAUUGCAGUACCUCCAGGU",
+            "msa": {
+              "main_db": {
+                "csv": {
+                  "alignment": "key,sequence\n-1,CCUGGUAUUGCAGUACCUCCAGGU",
+                  "format": "csv"
+                }
+              }
+            }
+          }
+        ],
+        "output_format": "pdb"
+      }
+    ]
+  }
+}

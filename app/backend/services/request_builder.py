@@ -24,33 +24,72 @@ def _query_only_msa_dict(sequence: str) -> dict:
     }
 
 
+def _chain_id_for_index(idx: int) -> str:
+    """Map 0 -> 'A', 1 -> 'B', ... 25 -> 'Z', 26 -> 'AA', etc."""
+    letters = ""
+    n = idx
+    while True:
+        letters = chr(ord("A") + (n % 26)) + letters
+        n = n // 26 - 1
+        if n < 0:
+            break
+    return letters
+
+
 def build_openfold3_request(
-    protein_sequence: str,
-    rna_sequence: str,
-    job_name: str,
+    protein_sequence: str | None = None,
+    rna_sequence: str = "",
+    job_name: str = "job",
+    protein_sequences: list[str] | None = None,
 ) -> dict:
-    protein = normalize_protein_sequence(protein_sequence)
+    """Build an OpenFold3 NIM request.
+
+    Accepts either a single `protein_sequence` (back-compat) or a list of
+    `protein_sequences` (one per protein chain). RNA is assigned the next
+    available chain letter after the proteins.
+    """
+    proteins_raw: list[str]
+    if protein_sequences:
+        proteins_raw = list(protein_sequences)
+    elif protein_sequence:
+        proteins_raw = [protein_sequence]
+    else:
+        proteins_raw = []
+
+    proteins = [normalize_protein_sequence(p) for p in proteins_raw]
+    proteins = [p for p in proteins if p]
+    if not proteins:
+        raise ValueError("At least one non-empty protein sequence is required.")
+
     rna = normalize_rna_sequence(rna_sequence)
+    if not rna:
+        raise ValueError("RNA sequence is required.")
+
+    molecules: list[dict] = []
+    for i, p in enumerate(proteins):
+        molecules.append(
+            {
+                "type": "protein",
+                "id": _chain_id_for_index(i),
+                "sequence": p,
+                "msa": _query_only_msa_dict(p),
+            }
+        )
+    molecules.append(
+        {
+            "type": "rna",
+            "id": _chain_id_for_index(len(proteins)),
+            "sequence": rna,
+            "msa": _query_only_msa_dict(rna),
+        }
+    )
 
     return {
         "request_id": job_name,
         "inputs": [
             {
                 "input_id": job_name,
-                "molecules": [
-                    {
-                        "type": "protein",
-                        "id": "A",
-                        "sequence": protein,
-                        "msa": _query_only_msa_dict(protein),
-                    },
-                    {
-                        "type": "rna",
-                        "id": "B",
-                        "sequence": rna,
-                        "msa": _query_only_msa_dict(rna),
-                    },
-                ],
+                "molecules": molecules,
                 "output_format": "pdb",
             }
         ],
